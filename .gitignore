@@ -1,15 +1,34 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
+# ---- Gradle ----
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.kotlin/
+
+# ---- Android build outputs ----
 /captures
 .externalNativeBuild
 .cxx
+*.apk
+*.aar
+*.ap_
+*.dex
+release/
+
+# ---- Secrets / signing ----
+# local.properties holds the SDK path AND the OpenWeatherMap API key — never commit it.
 local.properties
+secrets.properties
+keystore.properties
+*.jks
+*.keystore
+
+# ---- IDE: IntelliJ / Android Studio ----
+*.iml
+.idea/
+
+# ---- Claude Code (local machine settings) ----
+.claude/settings.local.json
+
+# ---- OS ----
+.DS_Store
+Thumbs.db

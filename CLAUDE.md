@@ -26,6 +26,12 @@
 - 針對你提供的邏輯（特別是 ViewModel 與 Domain Layer 的 UseCase），必須附上對應的測試程式碼。
 - 預設使用 **JUnit 5 / MockK / CoroutinesTestRule**。
 
+## Git Commit Conventions
+- 每次 commit 必須遵循 `.claude/commit.md` 中定義的規範：
+  - 標題一句話總結變更，不超過 50 個字元。
+  - 內文以條列方式列出這次所做的內容。
+  - 不加入任何作者署名（如 `Co-Authored-By`）。
+
 ## Output Format Requirements
 每次回答請盡量包含以下區塊：
 - **[方案評估]**：簡述解法與可能的 Side Effect。
