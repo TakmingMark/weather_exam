@@ -5,4 +5,13 @@
     <string name="error_not_found">Not found.</string>
     <string name="error_http">Server error (%1$d).</string>
     <string name="error_unknown">Something went wrong. Please try again later.</string>
+
+    <string name="condition_clear">Clear</string>
+    <string name="condition_clouds">Cloudy</string>
+    <string name="condition_mist">Mist</string>
+    <string name="condition_drizzle">Drizzle</string>
+    <string name="condition_rain">Rain</string>
+    <string name="condition_snow">Snow</string>
+    <string name="condition_thunderstorm">Thunderstorm</string>
+    <string name="condition_unknown">Unknown</string>
 </resources>

@@ -4,4 +4,7 @@
     <string name="forecast_stats">Feels like %1$d°   Humidity %2$d%%   Wind %3$s m/s</string>
     <string name="forecast_retry">Retry</string>
     <string name="forecast_location_unavailable">Couldn\'t get your location. Enable location permission and retry.</string>
+    <string name="forecast_weekly_title">7-Day Forecast</string>
+    <string name="forecast_temp_range">%1$d° / %2$d°</string>
+    <string name="forecast_pop">Rain %1$d%%</string>
 </resources>

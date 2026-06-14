@@ -5,4 +5,13 @@
     <string name="error_not_found">找不到資料</string>
     <string name="error_http">伺服器發生錯誤（%1$d）</string>
     <string name="error_unknown">發生未知錯誤，請稍後再試</string>
+
+    <string name="condition_clear">晴</string>
+    <string name="condition_clouds">多雲</string>
+    <string name="condition_mist">霧</string>
+    <string name="condition_drizzle">毛毛雨</string>
+    <string name="condition_rain">雨</string>
+    <string name="condition_snow">雪</string>
+    <string name="condition_thunderstorm">雷雨</string>
+    <string name="condition_unknown">未知</string>
 </resources>

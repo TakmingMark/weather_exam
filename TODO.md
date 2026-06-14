@@ -56,6 +56,13 @@
 | Java | Java 11（沿用骨架） |
 
 ## 📋 待辦（依序）
+1.5 一週預報（PRD #2）✅ — 跟當日天氣併在 :feature:forecast（同一個 LazyColumn dashboard）：
+   - domain：`HourlyForecast`/`DailyForecast` model + `DailyForecastAggregator`（3hr→每日：min/max 溫度、pop 取 max、代表天氣取白天 06–18 最多次、同票取較嚴重）+ `GetWeeklyForecastUseCase`；`WeatherRepository.getHourlyForecast`；`DataResult.map` extension。
+   - network：`ForecastResponseDto`（**重用** MainDto/WeatherDto）+ `WeatherApi.getForecast`（data/2.5/forecast）。
+   - data：`ForecastMapper`（city.timezone 套到每個 slice）、`toWeatherCondition` 改 internal 共用。
+   - feature：UiState.Success 帶 weather + dailyForecasts；ViewModel `async` 並行抓當日+一週；Screen LazyColumn（當日卡片 + 7 天列 DailyForecastRow）。
+   - :core:ui 加 `WeatherCondition.label()`（共用天氣狀態文案，zh/en）。
+   - 測試：aggregator 6、weekly usecase 2、forecast mapper 2、viewmodel 4。
 2. `:core:network` — OWM ApiService + DTO + 自動帶 key Interceptor
 3. `:core:domain` 第一刀 ✅（當日天氣）→ 之後依需要擴充：一週預報（HourlyForecast/DailyForecast/聚合）、城市清單（CityRepository + use cases）、自填 key（UserSettingsRepository）
 4. `:core:data` ✅ 當日天氣串完（16 tests pass；之後再加 Room / DataStore / 其他端點）

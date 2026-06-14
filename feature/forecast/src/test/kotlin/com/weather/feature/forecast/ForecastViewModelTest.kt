@@ -1,16 +1,18 @@
 package com.weather.feature.forecast
 
-import app.cash.turbine.test
 import com.weather.core.domain.model.Coordinates
 import com.weather.core.domain.model.CurrentWeather
+import com.weather.core.domain.model.DailyForecast
 import com.weather.core.domain.model.WeatherCondition
 import com.weather.core.domain.usecase.GetCurrentLocationUseCase
 import com.weather.core.domain.usecase.GetCurrentWeatherUseCase
+import com.weather.core.domain.usecase.GetWeeklyForecastUseCase
 import com.weather.core.domain.util.DataError
 import com.weather.core.domain.util.DataResult
 import com.weather.core.testing.MainDispatcherExtension
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -28,46 +30,55 @@ class ForecastViewModelTest {
 
     private val getCurrentLocation = mockk<GetCurrentLocationUseCase>()
     private val getCurrentWeather = mockk<GetCurrentWeatherUseCase>()
+    private val getWeeklyForecast = mockk<GetWeeklyForecastUseCase>()
 
     private val coordinates = Coordinates(latitude = 25.033, longitude = 121.5654)
 
     @Test
-    fun showsWeatherOnSuccess() = runTest {
+    fun bothSectionsSucceed() = runTest {
         coEvery { getCurrentLocation() } returns coordinates
         coEvery { getCurrentWeather(coordinates) } returns DataResult.Success(sampleWeather)
+        coEvery { getWeeklyForecast(coordinates) } returns DataResult.Success(sampleDaily)
 
-        val viewModel = ForecastViewModel(getCurrentLocation, getCurrentWeather)
-        viewModel.load()
+        val viewModel = forecastViewModel().apply { load() }
 
-        viewModel.uiState.test {
-            assertEquals(ForecastUiState.Success(sampleWeather), awaitItem())
-        }
+        assertEquals(
+            ForecastUiState.Content(
+                currentWeather = SectionUiState.Success(sampleWeather),
+                weeklyForecast = SectionUiState.Success(sampleDaily),
+            ),
+            viewModel.uiState.value,
+        )
     }
 
     @Test
-    fun showsErrorOnFetchFailure() = runTest {
+    fun sectionsAreIndependent() = runTest {
         coEvery { getCurrentLocation() } returns coordinates
         coEvery { getCurrentWeather(coordinates) } returns DataResult.Failure(DataError.Unauthorized)
+        coEvery { getWeeklyForecast(coordinates) } returns DataResult.Success(sampleDaily)
 
-        val viewModel = ForecastViewModel(getCurrentLocation, getCurrentWeather)
-        viewModel.load()
+        val viewModel = forecastViewModel().apply { load() }
 
-        viewModel.uiState.test {
-            assertEquals(ForecastUiState.Error(DataError.Unauthorized), awaitItem())
-        }
+        assertEquals(
+            ForecastUiState.Content(
+                currentWeather = SectionUiState.Error(DataError.Unauthorized),
+                weeklyForecast = SectionUiState.Success(sampleDaily),
+            ),
+            viewModel.uiState.value,
+        )
     }
 
     @Test
-    fun showsLocationUnavailableWhenNoLocation() = runTest {
+    fun noLocation() = runTest {
         coEvery { getCurrentLocation() } returns null
 
-        val viewModel = ForecastViewModel(getCurrentLocation, getCurrentWeather)
-        viewModel.load()
+        val viewModel = forecastViewModel().apply { load() }
 
-        viewModel.uiState.test {
-            assertEquals(ForecastUiState.LocationUnavailable, awaitItem())
-        }
+        assertEquals(ForecastUiState.LocationUnavailable, viewModel.uiState.value)
     }
+
+    private fun forecastViewModel() =
+        ForecastViewModel(getCurrentLocation, getCurrentWeather, getWeeklyForecast)
 
     private val sampleWeather = CurrentWeather(
         cityName = "Taipei",
@@ -79,5 +90,9 @@ class ForecastViewModelTest {
         description = "overcast clouds",
         iconCode = "04n",
         updatedAt = LocalDateTime.parse("2026-06-14T18:00"),
+    )
+
+    private val sampleDaily = listOf(
+        DailyForecast(LocalDate.parse("2026-06-14"), 24.0, 31.0, WeatherCondition.CLOUDS, 0.2),
     )
 }
