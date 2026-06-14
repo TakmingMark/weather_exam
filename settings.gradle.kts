@@ -27,3 +27,4 @@ rootProject.name = "weather_exam"
 include(":app")
 include(":core:domain")
 include(":core:network")
+include(":core:data")

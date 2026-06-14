@@ -58,9 +58,9 @@
 ## 📋 待辦（依序）
 2. `:core:network` — OWM ApiService + DTO + 自動帶 key Interceptor
 3. `:core:domain` 第一刀 ✅（當日天氣）→ 之後依需要擴充：一週預報（HourlyForecast/DailyForecast/聚合）、城市清單（CityRepository + use cases）、自填 key（UserSettingsRepository）
-4. `:core:data` — **還沒做**（先 focus network + domain，已暫緩、模組已刪）。做的時候照以下已定案設計：
-   - 用 `safeApiCall { api...().toDomain() }`：try/catch + HTTP 分類**只寫一次**，每個端點一行（產 `DataResult`、catch→`DataError`）。
-   - `CurrentWeatherMapper`（Dto→Bo：condition 字串轉 enum、dt+timezone 合成當地時間）、`WeatherRepositoryImpl`、Hilt `@Binds WeatherRepository`。
+4. `:core:data` ✅ 當日天氣串完（16 tests pass；之後再加 Room / DataStore / 其他端點）
+   - `safeApiCall { api...().toDomain() }`：try/catch + HTTP 分類**只寫一次**，每端點一行（產 `DataResult`、catch→`DataError`：401/403→Unauthorized、404→NotFound、IOException→Network、其餘→Http/Unknown）。
+   - `CurrentWeatherMapper`（Dto→Bo：condition 字串轉 enum、dt+timezone 合成當地時間、weather 空陣列退 UNKNOWN）、`WeatherRepositoryImpl`、Hilt `@Binds WeatherRepository`。
    - network 維持只回 Dto + throw（選項 A）；端點變多再升級成 ApiResponse+CallAdapter（選項 B），對外 `DataResult` 不變。
 5. `:feature:forecast` — **先只做當日**（一週、付費逐時/警示之後再加）
 6. `:feature:cities` — 清單 + 搜尋 + 增刪
