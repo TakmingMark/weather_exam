@@ -12,6 +12,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,7 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weather.core.designsystem.theme.AppTheme
 import com.weather.core.domain.model.CurrentWeather
 import com.weather.core.domain.model.WeatherCondition
-import com.weather.core.domain.util.DataError
+import com.weather.core.ui.rememberLocationRequest
 import com.weather.core.ui.toUserMessage
 import com.weather.feature.forecast.R
 import java.time.LocalDateTime
@@ -36,9 +37,13 @@ fun ForecastScreen(
     viewModel: ForecastViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val requestAndLoad = rememberLocationRequest(onResolved = viewModel::load)
+
+    LaunchedEffect(Unit) { requestAndLoad() }
+
     ForecastContent(
         uiState = uiState,
-        onRetry = viewModel::load,
+        onRetry = requestAndLoad,
         modifier = modifier,
     )
 }
@@ -58,7 +63,9 @@ internal fun ForecastContent(
         when (uiState) {
             ForecastUiState.Loading -> CircularProgressIndicator()
             is ForecastUiState.Success -> CurrentWeatherCard(uiState.weather)
-            is ForecastUiState.Error -> ErrorContent(uiState.error, onRetry)
+            is ForecastUiState.Error -> MessageWithRetry(uiState.error.toUserMessage(), onRetry)
+            ForecastUiState.LocationUnavailable ->
+                MessageWithRetry(stringResource(R.string.forecast_location_unavailable), onRetry)
         }
     }
 }
@@ -89,13 +96,13 @@ private fun CurrentWeatherCard(weather: CurrentWeather) {
 }
 
 @Composable
-private fun ErrorContent(error: DataError, onRetry: () -> Unit) {
+private fun MessageWithRetry(message: String, onRetry: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            text = error.toUserMessage(),
+            text = message,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
@@ -119,20 +126,14 @@ private val sampleWeather = CurrentWeather(
 @Composable
 private fun ForecastSuccessPreview() {
     AppTheme {
-        ForecastContent(
-            uiState = ForecastUiState.Success(sampleWeather),
-            onRetry = {}
-        )
+        ForecastContent(uiState = ForecastUiState.Success(sampleWeather), onRetry = {})
     }
 }
 
 @Preview
 @Composable
-private fun ForecastErrorPreview() {
+private fun ForecastLocationUnavailablePreview() {
     AppTheme {
-        ForecastContent(
-            uiState = ForecastUiState.Error(DataError.Network),
-            onRetry = {}
-        )
+        ForecastContent(uiState = ForecastUiState.LocationUnavailable, onRetry = {})
     }
 }

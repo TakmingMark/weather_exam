@@ -3,4 +3,5 @@
     <string name="forecast_temperature">%1$d°</string>
     <string name="forecast_stats">體感 %1$d°   濕度 %2$d%%   風速 %3$s m/s</string>
     <string name="forecast_retry">重試</string>
+    <string name="forecast_location_unavailable">無法取得目前位置，請開啟定位權限後重試</string>
 </resources>

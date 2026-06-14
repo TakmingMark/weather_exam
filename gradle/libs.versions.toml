@@ -32,6 +32,9 @@ datastore = "1.1.7"
 # Image loading (weather icons)
 coil = "2.7.0"
 
+# Location
+playServicesLocation = "21.3.0"
+
 # Testing
 junit = "4.13.2"
 junitJupiter = "5.11.4"
@@ -85,6 +88,9 @@ datastore-preferences = { group = "androidx.datastore", name = "datastore-prefer
 
 # --- Image loading ---
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+
+# --- Location ---
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 
 # --- Testing ---
 junit = { group = "junit", name = "junit", version.ref = "junit" }

@@ -2,7 +2,7 @@ package com.weather.feature.forecast
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.weather.core.domain.model.City
+import com.weather.core.domain.usecase.GetCurrentLocationUseCase
 import com.weather.core.domain.usecase.GetCurrentWeatherUseCase
 import com.weather.core.domain.util.DataResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,32 +14,25 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ForecastViewModel @Inject constructor(
+    private val getCurrentLocation: GetCurrentLocationUseCase,
     private val getCurrentWeather: GetCurrentWeatherUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ForecastUiState>(ForecastUiState.Loading)
     val uiState: StateFlow<ForecastUiState> = _uiState.asStateFlow()
 
-    init {
-        load()
-    }
-
     fun load() {
         viewModelScope.launch {
             _uiState.value = ForecastUiState.Loading
-            _uiState.value = when (val result = getCurrentWeather(DEFAULT_CITY)) {
-                is DataResult.Success -> ForecastUiState.Success(result.data)
-                is DataResult.Failure -> ForecastUiState.Error(result.error)
+            val coordinates = getCurrentLocation()
+            _uiState.value = if (coordinates == null) {
+                ForecastUiState.LocationUnavailable
+            } else {
+                when (val result = getCurrentWeather(coordinates)) {
+                    is DataResult.Success -> ForecastUiState.Success(result.data)
+                    is DataResult.Failure -> ForecastUiState.Error(result.error)
+                }
             }
         }
-    }
-
-    private companion object {
-        val DEFAULT_CITY = City(
-            name = "Taipei",
-            country = "TW",
-            latitude = 25.0330,
-            longitude = 121.5654,
-        )
     }
 }

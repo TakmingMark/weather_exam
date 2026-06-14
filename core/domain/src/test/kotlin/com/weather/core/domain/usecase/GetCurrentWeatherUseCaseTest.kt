@@ -1,6 +1,6 @@
 package com.weather.core.domain.usecase
 
-import com.weather.core.domain.model.City
+import com.weather.core.domain.model.Coordinates
 import com.weather.core.domain.model.CurrentWeather
 import com.weather.core.domain.model.WeatherCondition
 import com.weather.core.domain.repository.WeatherRepository
@@ -20,12 +20,7 @@ class GetCurrentWeatherUseCaseTest {
     private val repository = mockk<WeatherRepository>()
     private val useCase = GetCurrentWeatherUseCase(repository)
 
-    private val taipei = City(
-        name = "Taipei",
-        country = "TW",
-        latitude = 25.0330,
-        longitude = 121.5654,
-    )
+    private val taipei = Coordinates(latitude = 25.0330, longitude = 121.5654)
 
     @Test
     fun returnsCurrentWeatherOnSuccess() = runTest {

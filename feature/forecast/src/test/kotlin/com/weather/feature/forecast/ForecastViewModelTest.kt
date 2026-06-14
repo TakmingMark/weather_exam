@@ -1,8 +1,10 @@
 package com.weather.feature.forecast
 
 import app.cash.turbine.test
+import com.weather.core.domain.model.Coordinates
 import com.weather.core.domain.model.CurrentWeather
 import com.weather.core.domain.model.WeatherCondition
+import com.weather.core.domain.usecase.GetCurrentLocationUseCase
 import com.weather.core.domain.usecase.GetCurrentWeatherUseCase
 import com.weather.core.domain.util.DataError
 import com.weather.core.domain.util.DataResult
@@ -24,13 +26,18 @@ class ForecastViewModelTest {
     @RegisterExtension
     val mainDispatcherExtension = MainDispatcherExtension()
 
+    private val getCurrentLocation = mockk<GetCurrentLocationUseCase>()
     private val getCurrentWeather = mockk<GetCurrentWeatherUseCase>()
 
-    @Test
-    fun emitsSuccessOnSuccess() = runTest {
-        coEvery { getCurrentWeather(any()) } returns DataResult.Success(sampleWeather)
+    private val coordinates = Coordinates(latitude = 25.033, longitude = 121.5654)
 
-        val viewModel = ForecastViewModel(getCurrentWeather)
+    @Test
+    fun showsWeatherOnSuccess() = runTest {
+        coEvery { getCurrentLocation() } returns coordinates
+        coEvery { getCurrentWeather(coordinates) } returns DataResult.Success(sampleWeather)
+
+        val viewModel = ForecastViewModel(getCurrentLocation, getCurrentWeather)
+        viewModel.load()
 
         viewModel.uiState.test {
             assertEquals(ForecastUiState.Success(sampleWeather), awaitItem())
@@ -38,13 +45,27 @@ class ForecastViewModelTest {
     }
 
     @Test
-    fun emitsErrorOnFailure() = runTest {
-        coEvery { getCurrentWeather(any()) } returns DataResult.Failure(DataError.Unauthorized)
+    fun showsErrorOnFetchFailure() = runTest {
+        coEvery { getCurrentLocation() } returns coordinates
+        coEvery { getCurrentWeather(coordinates) } returns DataResult.Failure(DataError.Unauthorized)
 
-        val viewModel = ForecastViewModel(getCurrentWeather)
+        val viewModel = ForecastViewModel(getCurrentLocation, getCurrentWeather)
+        viewModel.load()
 
         viewModel.uiState.test {
             assertEquals(ForecastUiState.Error(DataError.Unauthorized), awaitItem())
+        }
+    }
+
+    @Test
+    fun showsLocationUnavailableWhenNoLocation() = runTest {
+        coEvery { getCurrentLocation() } returns null
+
+        val viewModel = ForecastViewModel(getCurrentLocation, getCurrentWeather)
+        viewModel.load()
+
+        viewModel.uiState.test {
+            assertEquals(ForecastUiState.LocationUnavailable, awaitItem())
         }
     }
 

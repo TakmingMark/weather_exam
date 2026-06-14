@@ -11,4 +11,5 @@ sealed interface ForecastUiState {
 
     data class Error(val error: DataError) : ForecastUiState
 
+    data object LocationUnavailable : ForecastUiState
 }

@@ -19,6 +19,7 @@ android {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:location"))
     implementation(project(":core:network"))
     implementation(project(":feature:forecast"))
 

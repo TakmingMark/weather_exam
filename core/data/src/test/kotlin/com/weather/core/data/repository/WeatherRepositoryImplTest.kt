@@ -1,6 +1,6 @@
 package com.weather.core.data.repository
 
-import com.weather.core.domain.model.City
+import com.weather.core.domain.model.Coordinates
 import com.weather.core.domain.util.DataError
 import com.weather.core.domain.util.DataResult
 import com.weather.core.network.WeatherApi
@@ -29,7 +29,7 @@ class WeatherRepositoryImplTest {
     private val api = mockk<WeatherApi>()
     private val repository = WeatherRepositoryImpl(api)
 
-    private val taipei = City(name = "Taipei", country = "TW", latitude = 25.033, longitude = 121.5654)
+    private val taipei = Coordinates(latitude = 25.033, longitude = 121.5654)
 
     @Test
     fun mapsSuccessfulResponse() = runTest {

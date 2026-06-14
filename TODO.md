@@ -67,7 +67,11 @@
 5. `:feature:forecast` ✅ 當日天氣（MVVM）重建完成（2 tests pass、Compose 編過、preview 用 AppTheme）。設計：
    - `ForecastUiState`（sealed：Loading/Success(weather)/Error(DataError)）、`ForecastViewModel`（@HiltViewModel，StateFlow，init 載入，`load()` 兼 retry）、`ForecastScreen`/`ForecastContent`（collectAsStateWithLifecycle + Material3 + @Preview 用 AppTheme）。
    - `DataError → 中文文案` 的解讀放在 screen（NotFound→「找不到城市」等）。
-   - **暫用 hardcoded 預設城市 Taipei** 直到 :feature:cities 接上。
+   - ~~暫用 hardcoded Taipei~~ → 改用 **GPS 目前位置**（超出 PRD 的加分功能）：
+     - domain：`Coordinates` model + `LocationProvider` 介面 + `GetCurrentLocationUseCase`；`WeatherRepository`/`GetCurrentWeatherUseCase` 改吃 `Coordinates`（天氣本來就只用 lat/lon，City 之後給城市清單用）。
+     - **`:core:location`**（獨立模組）：`FusedLocationProvider`（Play Services，`play-services-location 21.3.0`，吞 SecurityException→null）+ Hilt `@Binds LocationProvider` + companion `@Provides FusedLocationProviderClient`。Play Services/coroutines 隔離在此，:core:data 不再背它們。app 依賴 :core:location 拿綁定。
+     - feature：UiState 加 `LocationUnavailable`；ViewModel 不再 init 自動載入，改由 screen 呼叫 `load()`；定位權限請求抽成 **`:core:ui` 的 `rememberLocationRequest(onResolved)`**（remember 過、callback 穩定、可重用；feature 因此不用自帶 activity-compose/core-ktx），拒絕/無 fix → null → LocationUnavailable + 重試。
+     - app manifest 加 `ACCESS_FINE/COARSE_LOCATION`。**尚未真機驗證**。
    - 套 `weather.android.feature` convention plugin（compose+hilt+lifecycle+nav 一次到位），額外依賴 :core:domain + :core:designsystem。
    - 測試：MockK + Turbine + JUnit5 `MainDispatcherExtension`（init 載入用 UnconfinedTestDispatcher 同步跑完再斷言）。
 6. `:feature:cities` — 清單 + 搜尋 + 增刪
