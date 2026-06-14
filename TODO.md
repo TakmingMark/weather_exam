@@ -62,7 +62,14 @@
    - `safeApiCall { api...().toDomain() }`：try/catch + HTTP 分類**只寫一次**，每端點一行（產 `DataResult`、catch→`DataError`：401/403→Unauthorized、404→NotFound、IOException→Network、其餘→Http/Unknown）。
    - `CurrentWeatherMapper`（Dto→Bo：condition 字串轉 enum、dt+timezone 合成當地時間、weather 空陣列退 UNKNOWN）、`WeatherRepositoryImpl`、Hilt `@Binds WeatherRepository`。
    - network 維持只回 Dto + throw（選項 A）；端點變多再升級成 ApiResponse+CallAdapter（選項 B），對外 `DataResult` 不變。
-5. `:feature:forecast` — **先只做當日**（一週、付費逐時/警示之後再加）
+4.5 `:core:designsystem` ✅ — theme 已參數化吃白牌：`BrandTheme`（合約 data class：lightColors/darkColors/typography）+ `DefaultBrandTheme`（色票/字體 inline 在內，給 preview/未接品牌的 fallback）+ `AppTheme(brandTheme = DefaultBrandTheme, …)`（theming 邏輯只一份，dynamicColor 預設 false 以免蓋掉品牌色）。白牌之後由 `:brand:*` 提供各自 BrandTheme、Hilt 注入 Activity 餵給 AppTheme。**注意**：`weather.android.library.compose` 要疊在 `weather.android.library` 之上,兩個 plugin 都要套（單套 compose 會找不到 LibraryExtension）。共用元件先不做。
+   - app 樣板的 `com.example.weather_exam.ui.theme`（Weather_examTheme）仍在,等接 :app 時一併刪除/改用 AppTheme。
+5. `:feature:forecast` — **還沒做**（一度建好又移除，先暫緩）。重做時照以下已驗證可行的設計：
+   - `ForecastUiState`（sealed：Loading/Success(weather)/Error(DataError)）、`ForecastViewModel`（@HiltViewModel，StateFlow，init 載入，`load()` 兼 retry）、`ForecastScreen`/`ForecastContent`（collectAsStateWithLifecycle + Material3 + @Preview 用 AppTheme）。
+   - `DataError → 中文文案` 的解讀放在 screen（NotFound→「找不到城市」等）。
+   - **暫用 hardcoded 預設城市 Taipei** 直到 :feature:cities 接上。
+   - 套 `weather.android.feature` convention plugin（compose+hilt+lifecycle+nav 一次到位），額外依賴 :core:domain + :core:designsystem。
+   - 測試：MockK + Turbine + JUnit5 `MainDispatcherExtension`（init 載入用 UnconfinedTestDispatcher 同步跑完再斷言）。
 6. `:feature:cities` — 清單 + 搜尋 + 增刪
 7. `:app` 接線 — Navigation + 右上角自填 key 設定
 8. 測試（JUnit5/MockK/Turbine）+ 交付文件（README + AI_TOOLS.md）
