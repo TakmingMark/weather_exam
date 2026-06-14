@@ -71,7 +71,11 @@
    - 套 `weather.android.feature` convention plugin（compose+hilt+lifecycle+nav 一次到位），額外依賴 :core:domain + :core:designsystem。
    - 測試：MockK + Turbine + JUnit5 `MainDispatcherExtension`（init 載入用 UnconfinedTestDispatcher 同步跑完再斷言）。
 6. `:feature:cities` — 清單 + 搜尋 + 增刪
-7. `:app` 接線 — Navigation + 右上角自填 key 設定
+7. `:app` 接線（分 A/B/C）
+   - **A ✅ app 殼**：`com.example.weather_exam` → `com.weather.app`（package/applicationId/namespace），改套 convention plugin（`weather.android.application(.compose)` + `weather.hilt`，Java 統一 17）、`WeatherApplication(@HiltAndroidApp)`、`MainActivity(@AndroidEntryPoint)` 用 `AppTheme` + placeholder、manifest 加 `android:name=".WeatherApplication"`、刪 `com.example` 三棵（main/test/androidTest 樣板含舊 theme）。`:app:assembleDebug` 綠燈。app 依賴 :core:designsystem（+ activity-compose/core-ktx/lifecycle）。
+   - B 待辦：重建 :feature:forecast。
+   - C 待辦：MainActivity host `ForecastScreen`（先不放 NavHost）+ app 加 :core:data/:core:network/:feature:forecast 依賴 → 手機看到真天氣。
+   - Navigation：等第二個畫面（cities/設定 key）再做，現在跳過。右上角自填 key 設定：之後做。
 8. 測試（JUnit5/MockK/Turbine）+ 交付文件（README + AI_TOOLS.md）
 9. 白牌層 — `:brand:taiwan`/`:brand:global` + flavor + 付費 Hilt 綁定
 
