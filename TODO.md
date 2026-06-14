@@ -1,7 +1,7 @@
 # Weather Forecast App — 進度與待辦
 
 > ON Android homework：天氣預報 App（當日 + 一週 + 城市清單），用最新技術 + Clean Architecture + 模組化 + 白牌。
-> 最後更新：2026-06-11
+> 最後更新：2026-06-12
 
 ## ✅ 已完成
 
@@ -25,6 +25,22 @@
 - `CommonExtension` 在 AGP 9 **改為非泛型**（舊版 `CommonExtension<*,*,*,*,*,*>`）。
 - `buildFeatures{}` / `compileOptions{}` / `defaultConfig{}` 的 lambda 多載**從 `CommonExtension` 移到具體的 `ApplicationExtension`/`LibraryExtension`**；共用 helper 改用 property 存取（`commonExtension.buildFeatures.compose = true`）。
 
+### `:core:domain` — 第一刀完成（只含當日天氣），測試綠燈
+- 範圍刻意縮到「顯示當日天氣」最小集合，一週/城市清單/API key 之後再加回來。
+- 純 Kotlin 模組（`weather.jvm.library`），package `com.weather.core.domain`，模組路徑 `core/domain/`。
+- `model/`：City（以 lat/lon 為身分）、WeatherCondition（enum 順序＝嚴重度）、CurrentWeather。
+- `util/`：`DataResult<T>`（Success/Failure，取代 kotlin.Result 當對外回傳）+ `DataError`（通用 sealed：Network/Unauthorized/NotFound/Http/Unknown，**不含**業務語意；非 Exception，當值傳遞）。原 `WeatherError` 已刪。
+- `repository/`：WeatherRepository（`getCurrentWeather` 回 `DataResult<CurrentWeather>`，介面、無實作）。
+- `usecase/`：GetCurrentWeatherUseCase（回 `DataResult<CurrentWeather>`）。
+- 測試：JUnit5 + MockK + coroutines-test，2 tests pass。
+- catalog 新增並已驗證解析：`javax-inject:1`、`junit-platform-launcher:1.11.4`（Gradle 9 跑 JUnit5 必要）。
+- 本次 sync 實際驗證過的推測版本：kotlin 2.2.10、coroutines 1.10.2、junitJupiter 5.11.4、mockk 1.13.13、turbine 1.2.0。Android 系（hilt/room/retrofit/compose）尚未驗證。
+- 📝 已定案、待實作時取用的設計（一週預報）：HourlyForecast（3hr 切片）為領域概念；DailyForecastAggregator 聚合規則＝溫度 min/max、pop 取當日 max、代表天氣取白天 06–18 最多次、同票取較嚴重（WeatherCondition ordinal）。
+
+### ⚠️ 建第一個 Android library 模組前要先補的洞
+- `build-logic` 的 `KotlinAndroid.kt` 引用 `libs.findVersion("compileSdk")`/`minSdk`，但 catalog `[versions]` **沒有這兩個值**——`:core:designsystem` 一建就會炸，先補 `compileSdk`/`minSdk` 進 catalog。
+- build-logic 實際把 Java 釘在 **17**（非文件寫的 11），CLAUDE.md/TODO 的「Java 11」需更新或把 build-logic 改回 11（建議：統一 17）。
+
 ## 🔒 已鎖定的決策
 | 項目 | 決定 |
 |---|---|
@@ -41,13 +57,16 @@
 
 ## 📋 待辦（依序）
 2. `:core:network` — OWM ApiService + DTO + 自動帶 key Interceptor
-3. `:core:domain` + `:core:data` — Model / Repository / 3小時→每日聚合 Mapper / Room / DataStore
-4. `:feature:forecast` — 當日 + 一週（+ 付費逐時/警示依 flavor 顯示）
-5. `:feature:cities` — 清單 + 搜尋 + 增刪
-6. `:app` 接線 — Navigation + 右上角自填 key 設定
-7. 測試（JUnit5/MockK/Turbine）+ 交付文件（README + AI_TOOLS.md）
-8. 白牌層 — `:brand:taiwan`/`:brand:global` + flavor + 付費 Hilt 綁定
-9. **下一步**：建立模組骨架 + app 接 convention plugins/flavor（gradle sync 綠燈）
+3. `:core:domain` 第一刀 ✅（當日天氣）→ 之後依需要擴充：一週預報（HourlyForecast/DailyForecast/聚合）、城市清單（CityRepository + use cases）、自填 key（UserSettingsRepository）
+4. `:core:data` — **還沒做**（先 focus network + domain，已暫緩、模組已刪）。做的時候照以下已定案設計：
+   - 用 `safeApiCall { api...().toDomain() }`：try/catch + HTTP 分類**只寫一次**，每個端點一行（產 `DataResult`、catch→`DataError`）。
+   - `CurrentWeatherMapper`（Dto→Bo：condition 字串轉 enum、dt+timezone 合成當地時間）、`WeatherRepositoryImpl`、Hilt `@Binds WeatherRepository`。
+   - network 維持只回 Dto + throw（選項 A）；端點變多再升級成 ApiResponse+CallAdapter（選項 B），對外 `DataResult` 不變。
+5. `:feature:forecast` — **先只做當日**（一週、付費逐時/警示之後再加）
+6. `:feature:cities` — 清單 + 搜尋 + 增刪
+7. `:app` 接線 — Navigation + 右上角自填 key 設定
+8. 測試（JUnit5/MockK/Turbine）+ 交付文件（README + AI_TOOLS.md）
+9. 白牌層 — `:brand:taiwan`/`:brand:global` + flavor + 付費 Hilt 綁定
 
 ## 🗣️ 明天要討論 / 確認的點
 - **版本釘選風險**：catalog 內多個版本是針對 2026 前緣工具鏈的合理推測（如 `hilt 2.57.2`、`room 2.8.0`、`retrofit 3.0.0`、`ksp 2.2.10-2.0.2`、`androidJunit5Plugin`）。**真正建模組做 gradle sync 時要逐一驗證/釘到相容版本**，可能需要微調。

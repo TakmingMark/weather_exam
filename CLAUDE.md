@@ -1,3 +1,36 @@
+# Weather Forecast App — ON Android Homework
+
+## 專案目標（來源：`file/PRD.pdf`）
+本專案是為了完成 ON Android homework assignment：一個天氣預報 App。評估重點是 **OOA/建模能力、Kotlin 程式能力、Android 專案結構**。允許使用 AI 工具，但需附一份 `.md` 說明用了哪些工具與幫助（交付時要有 `AI_TOOLS.md`）。
+
+### PRD 必要功能（缺一不可）
+1. 顯示**當日**天氣預報。
+2. 顯示**一週**天氣預報。
+3. **城市清單**：使用者可選擇城市查看該城市的天氣預報。
+
+### PRD 技術硬性要求
+- Kotlin + Coroutines + Jetpack Compose + Clean Architecture。
+- **至少一個 feature module**（模組化）。
+- API 任選（免費/限額皆可），本專案採用 OpenWeatherMap。
+- 交付：**100% 可執行**、公開 GitHub repo、附 AI 工具說明文件。
+
+## 已鎖定的技術決策（詳見 `TODO.md`，變更前先確認）
+| 項目 | 決定 |
+|---|---|
+| 架構 | Clean Architecture（presentation/domain/data），**MVVM + StateFlow** |
+| DI | Hilt |
+| API | OpenWeatherMap：Current + 5day/3hour（一週由 3 小時資料聚合）+ Geocoding |
+| API key | BuildConfig 內建測試 key + App 內使用者自填 key（DataStore），Interceptor 優先用使用者 key；`local.properties` 含 key，**絕不進版控** |
+| 持久化 | Room（已選城市）+ DataStore（key） |
+| 白牌 | 品牌 library 模組 + flavor：`:brand:taiwan`（付費 premium）/ `:brand:global`（免費），BrandConfig 由 Hilt 注入 |
+| 模組化 | `build-logic/` convention plugins（`weather.android.*` 等 8 個，已完成並驗證），新模組一律套用 convention plugin，不手寫共用設定 |
+| 命名 | root package `com.weather`；app 為 `com.weather.app` |
+| Java | Java 11 |
+
+## 進度與待辦
+- 以 `TODO.md` 為唯一進度來源：開工前先讀，完成事項後**同步更新**。
+- 版本 catalog 內的版本號是前緣推測值，建新模組 gradle sync 時要逐一驗證（見 TODO.md「明天要討論」）。
+
 # Role: Senior Android Software Engineer & Technical Lead
 
 ## Background

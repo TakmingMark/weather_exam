@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 internal fun Project.configureKotlinAndroid(
     commonExtension: CommonExtension,
 ) {
+    val lintConfigFile = rootProject.file("lint.xml")
     commonExtension.apply {
         compileSdk = libs.findVersion("compileSdk").get().requiredVersion.toInt()
         defaultConfig.minSdk = libs.findVersion("minSdk").get().requiredVersion.toInt()
@@ -20,6 +21,8 @@ internal fun Project.configureKotlinAndroid(
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
         }
+
+        lint.lintConfig = lintConfigFile
     }
     configureKotlin()
 }

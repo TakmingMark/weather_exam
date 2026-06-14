@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+        kotlinx.serialization 的 @Serializable 會由編譯器產生 $serializer，
+        其中引用了標記 @InternalSerializationApi 的 GeneratedSerializer。
+        這是編譯器自動產生的程式碼，非使用者手寫，於此做專案層級 opt-in，
+        避免 Android Studio 編輯器 on-the-fly Lint 誤報 UnsafeOptInUsageError。
+    -->
+    <issue id="UnsafeOptInUsageError">
+        <option name="opt-in" value="kotlinx.serialization.InternalSerializationApi" />
+    </issue>
+</lint>
