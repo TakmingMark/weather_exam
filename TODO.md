@@ -64,7 +64,7 @@
    - network 維持只回 Dto + throw（選項 A）；端點變多再升級成 ApiResponse+CallAdapter（選項 B），對外 `DataResult` 不變。
 4.5 `:core:designsystem` ✅ — theme 已參數化吃白牌：`BrandTheme`（合約 data class：lightColors/darkColors/typography）+ `DefaultBrandTheme`（色票/字體 inline 在內，給 preview/未接品牌的 fallback）+ `AppTheme(brandTheme = DefaultBrandTheme, …)`（theming 邏輯只一份，dynamicColor 預設 false 以免蓋掉品牌色）。白牌之後由 `:brand:*` 提供各自 BrandTheme、Hilt 注入 Activity 餵給 AppTheme。**注意**：`weather.android.library.compose` 要疊在 `weather.android.library` 之上,兩個 plugin 都要套（單套 compose 會找不到 LibraryExtension）。共用元件先不做。
    - app 樣板的 `com.example.weather_exam.ui.theme`（Weather_examTheme）仍在,等接 :app 時一併刪除/改用 AppTheme。
-5. `:feature:forecast` — **還沒做**（一度建好又移除，先暫緩）。重做時照以下已驗證可行的設計：
+5. `:feature:forecast` ✅ 當日天氣（MVVM）重建完成（2 tests pass、Compose 編過、preview 用 AppTheme）。設計：
    - `ForecastUiState`（sealed：Loading/Success(weather)/Error(DataError)）、`ForecastViewModel`（@HiltViewModel，StateFlow，init 載入，`load()` 兼 retry）、`ForecastScreen`/`ForecastContent`（collectAsStateWithLifecycle + Material3 + @Preview 用 AppTheme）。
    - `DataError → 中文文案` 的解讀放在 screen（NotFound→「找不到城市」等）。
    - **暫用 hardcoded 預設城市 Taipei** 直到 :feature:cities 接上。
@@ -73,9 +73,13 @@
 6. `:feature:cities` — 清單 + 搜尋 + 增刪
 7. `:app` 接線（分 A/B/C）
    - **A ✅ app 殼**：`com.example.weather_exam` → `com.weather.app`（package/applicationId/namespace），改套 convention plugin（`weather.android.application(.compose)` + `weather.hilt`，Java 統一 17）、`WeatherApplication(@HiltAndroidApp)`、`MainActivity(@AndroidEntryPoint)` 用 `AppTheme` + placeholder、manifest 加 `android:name=".WeatherApplication"`、刪 `com.example` 三棵（main/test/androidTest 樣板含舊 theme）。`:app:assembleDebug` 綠燈。app 依賴 :core:designsystem（+ activity-compose/core-ktx/lifecycle）。
-   - B 待辦：重建 :feature:forecast。
-   - C 待辦：MainActivity host `ForecastScreen`（先不放 NavHost）+ app 加 :core:data/:core:network/:feature:forecast 依賴 → 手機看到真天氣。
+   - B ✅ 重建 :feature:forecast（見第 5 項）。
+   - C ✅：MainActivity 用 Scaffold host `ForecastScreen`（無 NavHost）、app 加 :core:data/:core:network/:feature:forecast 依賴、manifest 加 INTERNET 權限。`:app:assembleDebug` 綠燈、Hilt 圖閉合（hiltJavaCompileDebug 過）。**尚待在裝置/模擬器上實跑驗證**看到台北真天氣。
    - Navigation：等第二個畫面（cities/設定 key）再做，現在跳過。右上角自填 key 設定：之後做。
+7.5 共用模組已抽離（避免跨 feature 重複）：
+   - `:core:testing`（純 JVM）：`MainDispatcherExtension` + 把 junit5/mockk/turbine/coroutines-test/engine/launcher 用 `api` 打包；feature 只需 `testImplementation(project(":core:testing"))` + `useJUnitPlatform()`。
+   - `:core:ui`（android+compose，依賴 :core:domain）：`@Composable DataError.toUserMessage()` + 共用錯誤字串（zh/en）。NotFound 文案改成通用「找不到資料」（原 forecast 專屬「找不到城市的天氣資料」太業務，feature 要客製可自行 branch）。
+   - **原則**：跨 feature 重複的東西往「測試共用 / UI 共用」模組抽，**不往 domain 塞**（domain 維持純 Kotlin、不碰 Android/UI/測試）。
 8. 測試（JUnit5/MockK/Turbine）+ 交付文件（README + AI_TOOLS.md）
 9. 白牌層 — `:brand:taiwan`/`:brand:global` + flavor + 付費 Hilt 綁定
 

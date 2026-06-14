@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_network">Network connection failed. Check your connection and retry.</string>
+    <string name="error_unauthorized">Invalid API key. Please check your settings.</string>
+    <string name="error_not_found">Not found.</string>
+    <string name="error_http">Server error (%1$d).</string>
+    <string name="error_unknown">Something went wrong. Please try again later.</string>
+</resources>

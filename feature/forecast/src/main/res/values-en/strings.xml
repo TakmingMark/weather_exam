@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_temperature">%1$d°</string>
+    <string name="forecast_stats">Feels like %1$d°   Humidity %2$d%%   Wind %3$s m/s</string>
+    <string name="forecast_retry">Retry</string>
+</resources>
