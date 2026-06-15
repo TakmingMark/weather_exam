@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="region_asia">亞洲</string>
+    <string name="region_europe">歐洲</string>
+    <string name="region_americas">美洲</string>
+</resources>

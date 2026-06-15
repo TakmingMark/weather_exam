@@ -1,0 +1,4 @@
+<resources>
+    <string name="tab_current">Current</string>
+    <string name="tab_cities">Cities</string>
+</resources>
