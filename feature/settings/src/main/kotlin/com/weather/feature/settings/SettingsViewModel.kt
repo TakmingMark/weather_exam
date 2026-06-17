@@ -26,4 +26,15 @@ class SettingsViewModel @Inject constructor(
     fun onThemeModeSelected(themeMode: ThemeMode) {
         viewModelScope.launch { userPreferencesRepository.setThemeMode(themeMode) }
     }
+
+    val apiKey: StateFlow<String> = userPreferencesRepository.apiKey
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = "",
+        )
+
+    fun onApiKeySaved(apiKey: String) {
+        viewModelScope.launch { userPreferencesRepository.setApiKey(apiKey.trim()) }
+    }
 }

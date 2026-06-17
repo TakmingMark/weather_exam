@@ -4,4 +4,8 @@
     <string name="settings_theme_system">Follow system</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_api_key_section">API key</string>
+    <string name="settings_api_key_label">OpenWeatherMap API key</string>
+    <string name="settings_api_key_hint">Paste your API key</string>
+    <string name="settings_api_key_save">Save</string>
 </resources>

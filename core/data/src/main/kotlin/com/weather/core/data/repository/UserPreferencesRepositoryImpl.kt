@@ -22,11 +22,20 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         dataStore.edit { preferences -> preferences[THEME_MODE] = themeMode.name }
     }
 
+    override val apiKey: Flow<String> = dataStore.data.map { preferences ->
+        preferences[API_KEY].orEmpty()
+    }
+
+    override suspend fun setApiKey(apiKey: String) {
+        dataStore.edit { preferences -> preferences[API_KEY] = apiKey }
+    }
+
     // Tolerate values written by older/newer builds: fall back to SYSTEM instead of crashing.
     private fun String.toThemeMode(): ThemeMode =
         ThemeMode.entries.firstOrNull { it.name == this } ?: ThemeMode.SYSTEM
 
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val API_KEY = stringPreferencesKey("api_key")
     }
 }

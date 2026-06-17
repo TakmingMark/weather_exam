@@ -8,4 +8,9 @@ interface UserPreferencesRepository {
     val themeMode: Flow<ThemeMode>
 
     suspend fun setThemeMode(themeMode: ThemeMode)
+
+
+    val apiKey: Flow<String>
+
+    suspend fun setApiKey(apiKey: String)
 }

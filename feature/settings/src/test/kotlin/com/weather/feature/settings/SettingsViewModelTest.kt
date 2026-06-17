@@ -44,4 +44,26 @@ class SettingsViewModelTest {
 
         coVerify { userPreferencesRepository.setThemeMode(ThemeMode.LIGHT) }
     }
+
+    @Test
+    fun exposesApiKeyFromRepository() = runTest {
+        every { userPreferencesRepository.apiKey } returns flowOf("my-key")
+
+        val viewModel = SettingsViewModel(userPreferencesRepository)
+
+        viewModel.apiKey.test {
+            // skip the empty seed value that stateIn emits before the upstream flow arrives
+            assertEquals("my-key", expectMostRecentItem())
+        }
+    }
+
+    @Test
+    fun onApiKeySavedTrimsAndPersists() = runTest {
+        every { userPreferencesRepository.apiKey } returns flowOf("")
+
+        val viewModel = SettingsViewModel(userPreferencesRepository)
+        viewModel.onApiKeySaved("  abc123  ")
+
+        coVerify { userPreferencesRepository.setApiKey("abc123") }
+    }
 }
