@@ -37,4 +37,8 @@ class SettingsViewModel @Inject constructor(
     fun onApiKeySaved(apiKey: String) {
         viewModelScope.launch { userPreferencesRepository.setApiKey(apiKey.trim()) }
     }
+
+    fun onApiKeyReset() {
+        viewModelScope.launch { userPreferencesRepository.setApiKey("") }
+    }
 }

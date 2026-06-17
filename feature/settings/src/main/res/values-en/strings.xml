@@ -8,4 +8,5 @@
     <string name="settings_api_key_label">OpenWeatherMap API key</string>
     <string name="settings_api_key_hint">Paste your API key</string>
     <string name="settings_api_key_save">Save</string>
+    <string name="settings_api_key_reset">Reset to local key</string>
 </resources>

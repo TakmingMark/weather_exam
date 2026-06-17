@@ -8,4 +8,5 @@
     <string name="settings_api_key_label">OpenWeatherMap API 金鑰</string>
     <string name="settings_api_key_hint">貼上你的 API 金鑰</string>
     <string name="settings_api_key_save">儲存</string>
+    <string name="settings_api_key_reset">還原本地金鑰</string>
 </resources>

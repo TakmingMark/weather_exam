@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,7 @@ fun SettingsScreen(
         onThemeModeSelected = viewModel::onThemeModeSelected,
         apiKey = apiKey,
         onApiKeySaved = viewModel::onApiKeySaved,
+        onApiKeyReset = viewModel::onApiKeyReset,
         modifier = modifier,
     )
 }
@@ -53,6 +55,7 @@ internal fun SettingsContent(
     onThemeModeSelected: (ThemeMode) -> Unit,
     apiKey: String,
     onApiKeySaved: (String) -> Unit,
+    onApiKeyReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -81,6 +84,7 @@ internal fun SettingsContent(
         ApiKeyField(
             apiKey = apiKey,
             onApiKeySaved = onApiKeySaved,
+            onApiKeyReset = onApiKeyReset,
         )
     }
 }
@@ -89,6 +93,7 @@ internal fun SettingsContent(
 private fun ApiKeyField(
     apiKey: String,
     onApiKeySaved: (String) -> Unit,
+    onApiKeyReset: () -> Unit,
 ) {
     var draft by rememberSaveable(apiKey) { mutableStateOf(apiKey) }
 
@@ -104,12 +109,23 @@ private fun ApiKeyField(
             imeAction = ImeAction.Done,
         ),
     )
-    Button(
-        onClick = { onApiKeySaved(draft) },
-        enabled = draft.trim() != apiKey,
+    Row(
         modifier = Modifier.padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.settings_api_key_save))
+        Button(
+            onClick = { onApiKeySaved(draft) },
+            enabled = draft.trim() != apiKey,
+        ) {
+            Text(stringResource(R.string.settings_api_key_save))
+        }
+        TextButton(
+            onClick = onApiKeyReset,
+            enabled = apiKey.isNotEmpty(),
+        ) {
+            Text(stringResource(R.string.settings_api_key_reset))
+        }
     }
 }
 
@@ -151,6 +167,7 @@ private fun SettingsContentPreview() {
             onThemeModeSelected = {},
             apiKey = "",
             onApiKeySaved = {},
+            onApiKeyReset = {},
         )
     }
 }

@@ -66,4 +66,14 @@ class SettingsViewModelTest {
 
         coVerify { userPreferencesRepository.setApiKey("abc123") }
     }
+
+    @Test
+    fun onApiKeyResetClearsStoredKey() = runTest {
+        every { userPreferencesRepository.apiKey } returns flowOf("user-key")
+
+        val viewModel = SettingsViewModel(userPreferencesRepository)
+        viewModel.onApiKeyReset()
+
+        coVerify { userPreferencesRepository.setApiKey("") }
+    }
 }
