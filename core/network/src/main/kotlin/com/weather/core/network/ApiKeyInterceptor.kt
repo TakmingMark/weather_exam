@@ -12,9 +12,6 @@ class ApiKeyInterceptor @Inject constructor(
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        // Interceptors run on OkHttp's background threads, so briefly blocking to read the
-        // persisted key is safe; DataStore serves it from its in-memory cache after first read.
-        // Read per request so a Save/Reset in settings takes effect on the next call.
         val userKey = runBlocking { userPreferencesRepository.apiKey.first() }
         val appId = userKey.ifBlank { BuildConfig.OWM_API_KEY }
 
