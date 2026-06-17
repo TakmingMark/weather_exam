@@ -1,7 +1,9 @@
 # Weather Forecast App — 進度與待辦
 
-> ON Android homework：天氣預報 App（當日 + 一週 + 城市清單），用最新技術 + Clean Architecture + 模組化 + 白牌。
-> 最後更新：2026-06-15
+> ON Android homework：天氣預報 App（當日 + 一週 + 城市清單），用最新技術 + Clean Architecture + 模組化。
+> 最後更新：2026-06-17
+>
+> 現況：PRD 三個必要功能（當日/一週/城市清單）+ 技術硬性要求（Kotlin/Coroutines/Compose/Clean Architecture/≥1 feature module）全部完成。設定（主題 + 自填 API key）已做。交付文件（README + short.md）已寫。白牌 / Room / geocoding 已決定不做（超出 PRD，無加分）。
 
 ## ✅ 已完成
 
@@ -49,11 +51,11 @@
 | DI | Hilt |
 | API | **OpenWeatherMap**，免費 key：Current + 5day/3hour（一週由 3 小時聚合）+ Geocoding |
 | API key | 內建測試 key（BuildConfig）+ **App 右上角讓使用者自填 key**（DataStore），攔截器優先用使用者 key |
-| 城市 | 預設清單 + geocoding 搜尋 |
-| 持久化 | Room（已選城市） + DataStore（key） |
-| 白牌 | **品牌 library 模組 + flavor 選擇**（方案 A）：`:brand:taiwan`(付費,premium 開) / `:brand:global`(免費)，flavor 決定哪個進 build，BrandConfig 由 Hilt 注入 |
+| 城市 | 預設分組清單（geocoding 搜尋 ~~決定不做~~） |
+| 持久化 | DataStore（主題 + API key）；~~Room（已選城市）~~ 決定不做 |
+| 白牌 | ~~品牌 library 模組 + flavor~~ **決定不做**（超出 PRD、無加分） |
 | 命名 | root package `com.weather`；app 改為 `com.weather.app` |
-| Java | Java 11（沿用骨架） |
+| Java | Java 17（build-logic 已統一釘 17） |
 
 ## 📋 待辦（依序）
 1.5 一週預報（PRD #2）✅ — 跟當日天氣併在 :feature:forecast（同一個 LazyColumn dashboard）：
@@ -96,9 +98,8 @@
      - cities：`CitiesViewModel` 注入 `Navigator`，點城市 `navigate(Destination.Forecast(lat, lon))`——**cities 不依賴 forecast**。
      - forecast：`ForecastViewModel` 接回 `SavedStateHandle`，用 `ForecastArgs` const key 讀 optional 座標（有→該城市、無→GPS）。
      - 測試：CitiesViewModel「點城市有送出 navigate」、ForecastViewModel「帶 nav 座標跳過 GPS」。
-   - **城市搜尋（geocoding）**：接 OWM `geo/1.0/direct?q={name}`（搜尋型、非清單型；OWM 無「列城市/分洲」API，分洲是 app 端分類）。data 層加 `GeocodingApi` + repository method，domain/feature 介面盡量不動；UI 加搜尋框。
-   - **Room 持久化已選城市**：使用者搜到/選的城市存進 Room（套現成 `weather.android.room` convention plugin），城市清單改成「預設目錄 + 使用者已存城市」。對應「已鎖定決策」表的 Room（已選城市）。
-   - 順序建議：搜尋 → Room（把搜到的新城市灌進 Room）。
+   - ~~**城市搜尋（geocoding）**~~ **決定不做**（超出 PRD，無加分；預設分組清單已滿足「選城市看天氣」）。
+   - ~~**Room 持久化已選城市**~~ **決定不做**（同上；專案目前只用 DataStore，未引入 Room）。
 
 7. `:app` 接線（分 A/B/C）
    - **A ✅ app 殼**：`com.example.weather_exam` → `com.weather.app`（package/applicationId/namespace），改套 convention plugin（`weather.android.application(.compose)` + `weather.hilt`，Java 統一 17）、`WeatherApplication(@HiltAndroidApp)`、`MainActivity(@AndroidEntryPoint)` 用 `AppTheme` + placeholder、manifest 加 `android:name=".WeatherApplication"`、刪 `com.example` 三棵（main/test/androidTest 樣板含舊 theme）。`:app:assembleDebug` 綠燈。app 依賴 :core:designsystem（+ activity-compose/core-ktx/lifecycle）。
@@ -109,11 +110,17 @@
    - `:core:testing`（純 JVM）：`MainDispatcherExtension` + 把 junit5/mockk/turbine/coroutines-test/engine/launcher 用 `api` 打包；feature 只需 `testImplementation(project(":core:testing"))` + `useJUnitPlatform()`。
    - `:core:ui`（android+compose，依賴 :core:domain）：`@Composable DataError.toUserMessage()` + 共用錯誤字串（zh/en）。NotFound 文案改成通用「找不到資料」（原 forecast 專屬「找不到城市的天氣資料」太業務，feature 要客製可自行 branch）。
    - **原則**：跨 feature 重複的東西往「測試共用 / UI 共用」模組抽，**不往 domain 塞**（domain 維持純 Kotlin、不碰 Android/UI/測試）。
-8. 測試（JUnit5/MockK/Turbine）+ 交付文件（README + AI_TOOLS.md）
-9. 白牌層 — `:brand:taiwan`/`:brand:global` + flavor + 付費 Hilt 綁定
+7.6 `:feature:settings` ✅ — 設定畫面（新 feature module，PRD 外的自填 key + 主題）：
+   - domain：`ThemeMode` model + `UserPreferencesRepository`（`themeMode` / `apiKey` 兩組 Flow + setter）。
+   - data：`UserPreferencesRepositoryImpl`（DataStore Preferences）+ `DataStoreModule` + Hilt `@Binds`。
+   - feature：`SettingsViewModel` + `SettingsScreen`（主題單選 + API key 輸入框：草稿 + 儲存、Reset 還原本地 key）。
+   - app：`MainViewModel` 讀 `themeMode` 餵 `AppTheme`（`SharingStarted.Eagerly` 減少亮/暗閃）；`WeatherApp` 加「設定」tab。
+   - network：`ApiKeyInterceptor` 注入 `UserPreferencesRepository`，每請求優先用使用者 key、空白 fallback `BuildConfig.OWM_API_KEY`（network 因此依賴 :core:domain + coroutines）。
+   - 測試：SettingsViewModel 5、MainViewModel 2、ApiKeyInterceptor 2（key 優先 / 本地 fallback）。
+8. 測試（JUnit5/MockK/Turbine）持續中 + 交付文件 ✅：`README.md`（功能/技術/架構圖/模組表/setup/測試）+ `short.md`（AI 工具說明，PRD Delivery 要求）。**待辦**：建公開 GitHub repo、把連結填進 README。
+9. ~~白牌層 — `:brand:taiwan`/`:brand:global` + flavor + 付費 Hilt 綁定~~ **決定不做**（超出 PRD，無加分）。
 
-## 🗣️ 明天要討論 / 確認的點
-- **版本釘選風險**：catalog 內多個版本是針對 2026 前緣工具鏈的合理推測（如 `hilt 2.57.2`、`room 2.8.0`、`retrofit 3.0.0`、`ksp 2.2.10-2.0.2`、`androidJunit5Plugin`）。**真正建模組做 gradle sync 時要逐一驗證/釘到相容版本**，可能需要微調。
-- **付費客製功能要做哪個**：建議「逐時細部預報 / 天氣警示」，free 顯示鎖頭、premium 顯示完整內容。請確認。
-- **app 既有 `com.example.weather_exam` 樣板**（MainActivity/theme/測試）要在下一步一併改成 `com.weather.app` 並把 theme 移到 `:core:designsystem`。
-- 是否要把 build-logic 的 Java 目標也釘成 17（目前讓 kotlin-dsl 自管，app/模組維持 Java 11）。
+## 🗣️ 待確認 / 風險
+- **版本釘選風險**：catalog 內多個版本是針對 2026 前緣工具鏈的推測（如 `hilt`、`room`、`retrofit`、`ksp`、`androidJunit5Plugin`）。Android Studio 可能對部分版本提示不相容，需逐一釘到相容版本。
+- **真機/模擬器實跑驗證**：定位取當前位置看真天氣，尚未在裝置上驗證過。
+- **交付**：建公開 GitHub repo、README 填入連結。
