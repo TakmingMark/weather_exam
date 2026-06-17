@@ -38,23 +38,35 @@ The project follows Clean Architecture with **MVVM + StateFlow** in the presenta
 The dependency rule points inward: every layer may depend on `:core:domain`, and `:core:domain`
 depends on nothing Android-specific (it is a pure Kotlin module).
 
+```mermaid
+flowchart TD
+    subgraph presentation["Presentation (MVVM + StateFlow)"]
+        app[":app"]
+        forecast[":feature:forecast"]
+        cities[":feature:cities"]
+        settings[":feature:settings"]
+    end
+
+    domain[":core:domain<br/>(pure Kotlin: models,<br/>repository interfaces, use cases)"]
+
+    subgraph data["Data"]
+        dataMod[":core:data"]
+        network[":core:network"]
+        location[":core:location"]
+    end
+
+    app --> domain
+    forecast --> domain
+    cities --> domain
+    settings --> domain
+
+    dataMod -- implements --> domain
+    network -- implements --> domain
+    location -- implements --> domain
 ```
-        ┌─────────── presentation ───────────┐
-        │  :app   :feature:forecast           │
-        │         :feature:cities             │
-        │         :feature:settings           │
-        └──────────────┬──────────────────────┘
-                       │ depends on
-                       ▼
-                 :core:domain        ◄── pure Kotlin: models, repository
-                 (interfaces, use cases)     interfaces, use cases
-                       ▲
-                       │ implements
-        ┌──────────────┴──────────────────────┐
-        │  :core:data   :core:network          │  data layer:
-        │  :core:location                      │  repository impls, DTOs,
-        └──────────────────────────────────────┘  mappers, data sources
-```
+
+Presentation modules depend on `:core:domain`, while the data modules implement the interfaces
+it defines — so every arrow points inward to the domain.
 
 Hilt bindings are aggregated in `:app` (the `@HiltAndroidApp` root), so a module only needs to
 compile against the domain interface it uses — the concrete implementation is supplied at the
