@@ -2,6 +2,7 @@ package com.weather.feature.forecast
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.weather.core.domain.model.Coordinates
 import com.weather.core.domain.usecase.GetCurrentLocationUseCase
 import com.weather.core.domain.usecase.GetCurrentWeatherUseCase
 import com.weather.core.domain.usecase.GetWeeklyForecastUseCase
@@ -24,20 +25,20 @@ class ForecastViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<ForecastUiState>(ForecastUiState.Content())
     val uiState: StateFlow<ForecastUiState> = _uiState.asStateFlow()
 
-    fun load() {
+    fun load(coordinates: Coordinates?) {
         viewModelScope.launch {
             _uiState.value = ForecastUiState.Content()
-            val coordinates = getCurrentLocation()
-            if (coordinates == null) {
+            val target = coordinates ?: getCurrentLocation()
+            if (target == null) {
                 _uiState.value = ForecastUiState.LocationUnavailable
                 return@launch
             }
             launch {
-                val section = getCurrentWeather(coordinates).toSection()
+                val section = getCurrentWeather(target).toSection()
                 updateContent { it.copy(currentWeather = section) }
             }
             launch {
-                val section = getWeeklyForecast(coordinates).toSection()
+                val section = getWeeklyForecast(target).toSection()
                 updateContent { it.copy(weeklyForecast = section) }
             }
         }

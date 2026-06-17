@@ -11,6 +11,7 @@ import com.weather.core.domain.util.DataError
 import com.weather.core.domain.util.DataResult
 import com.weather.core.testing.MainDispatcherExtension
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -40,7 +41,7 @@ class ForecastViewModelTest {
         coEvery { getCurrentWeather(coordinates) } returns DataResult.Success(sampleWeather)
         coEvery { getWeeklyForecast(coordinates) } returns DataResult.Success(sampleDaily)
 
-        val viewModel = forecastViewModel().apply { load() }
+        val viewModel = forecastViewModel().apply { load(coordinates = null) }
 
         assertEquals(
             ForecastUiState.Content(
@@ -57,7 +58,7 @@ class ForecastViewModelTest {
         coEvery { getCurrentWeather(coordinates) } returns DataResult.Failure(DataError.Unauthorized)
         coEvery { getWeeklyForecast(coordinates) } returns DataResult.Success(sampleDaily)
 
-        val viewModel = forecastViewModel().apply { load() }
+        val viewModel = forecastViewModel().apply { load(coordinates = null) }
 
         assertEquals(
             ForecastUiState.Content(
@@ -72,9 +73,27 @@ class ForecastViewModelTest {
     fun noLocation() = runTest {
         coEvery { getCurrentLocation() } returns null
 
-        val viewModel = forecastViewModel().apply { load() }
+        val viewModel = forecastViewModel().apply { load(coordinates = null) }
 
         assertEquals(ForecastUiState.LocationUnavailable, viewModel.uiState.value)
+    }
+
+    @Test
+    fun usesGivenCityWithoutGps() = runTest {
+        val tokyo = Coordinates(latitude = 35.68, longitude = 139.65)
+        coEvery { getCurrentWeather(tokyo) } returns DataResult.Success(sampleWeather)
+        coEvery { getWeeklyForecast(tokyo) } returns DataResult.Success(sampleDaily)
+
+        val viewModel = forecastViewModel().apply { load(coordinates = tokyo) }
+
+        assertEquals(
+            ForecastUiState.Content(
+                currentWeather = SectionUiState.Success(sampleWeather),
+                weeklyForecast = SectionUiState.Success(sampleDaily),
+            ),
+            viewModel.uiState.value,
+        )
+        coVerify(exactly = 0) { getCurrentLocation() }
     }
 
     private fun forecastViewModel() =

@@ -1,5 +1,6 @@
 package com.weather.feature.cities
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,6 +29,7 @@ fun CitiesScreen(
 ) {
     CitiesContent(
         groups = viewModel.groups,
+        onCityClick = viewModel::onCityClick,
         modifier = modifier,
     )
 }
@@ -35,6 +37,7 @@ fun CitiesScreen(
 @Composable
 internal fun CitiesContent(
     groups: List<CityGroup>,
+    onCityClick: (City) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -53,17 +56,18 @@ internal fun CitiesContent(
                 items = group.cities,
                 key = { city -> "${city.latitude},${city.longitude}" },
             ) { city ->
-                CityRow(city = city)
+                CityRow(city = city, onClick = { onCityClick(city) })
             }
         }
     }
 }
 
 @Composable
-private fun CityRow(city: City) {
+private fun CityRow(city: City, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -101,6 +105,7 @@ private fun CitiesPreview() {
                     ),
                 ),
             ),
+            onCityClick = {},
         )
     }
 }

@@ -2,4 +2,6 @@
     <string name="app_name">weather_exam</string>
     <string name="tab_current">目前</string>
     <string name="tab_cities">城市</string>
+    <string name="forecast_detail_title">天氣預報</string>
+    <string name="navigate_up">返回</string>
 </resources>

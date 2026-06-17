@@ -89,11 +89,16 @@
    - **目前範圍刻意縮到最小**：城市列**只顯示、點擊無反應**（先不接導航）。點城市跳轉、帶座標到 forecast → 併入第 6.5 項一起做。
    - 測試：CityRepositoryImpl 1、CitiesViewModel 1。
    - 📝 曾試作 type-safe navigation（`@Serializable` route 物件）+ forecast 讀 `SavedStateHandle` nav 座標 + `city_forecast/{lat}/{lon}` 路由，後依使用者要求**還原**回最小狀態（避免一次塞太多）；做 6.5 時再正式接回。
-6.5 城市清單進階（之後做，非 PRD 必要）：
-   - **點城市 → 看天氣**：把第 6 項還原掉的導航接回（type-safe `@Serializable` route 帶經緯度 + forecast 讀 `SavedStateHandle` → 有座標用該城市、無則 GPS）。
+6.5 城市清單進階：
+   - **點城市 → 全頁 Forecast 詳情 ✅**：新增 `:core:navigation` 模組 + Navigator 事件模式串完。
+     - `:core:navigation`（android library + hilt + serialization，`api(navigation-compose)`）：`sealed interface Destination`（`Home` / `Forecast(lat?, lon?)`，type-safe `@Serializable`）+ `ForecastArgs` 座標 key 常數 + `sealed interface NavigationAction`（`Navigate(destination, navOptions)` / `NavigateUp`）+ `Navigator` 介面 + `DefaultNavigator`（`@Singleton`，`Channel(BUFFERED)` + `receiveAsFlow`）+ Hilt `@Binds`。
+     - app：外層 `NavHost`（`Home` = Scaffold+底部 tab bar+`HorizontalPager`；`Forecast` = 全螢幕詳情、無 tab bar）；`MainActivity` field-inject `Navigator`;`ObserveAsEvents` 把 action 套到 NavController。
+     - cities：`CitiesViewModel` 注入 `Navigator`，點城市 `navigate(Destination.Forecast(lat, lon))`——**cities 不依賴 forecast**。
+     - forecast：`ForecastViewModel` 接回 `SavedStateHandle`，用 `ForecastArgs` const key 讀 optional 座標（有→該城市、無→GPS）。
+     - 測試：CitiesViewModel「點城市有送出 navigate」、ForecastViewModel「帶 nav 座標跳過 GPS」。
    - **城市搜尋（geocoding）**：接 OWM `geo/1.0/direct?q={name}`（搜尋型、非清單型；OWM 無「列城市/分洲」API，分洲是 app 端分類）。data 層加 `GeocodingApi` + repository method，domain/feature 介面盡量不動；UI 加搜尋框。
    - **Room 持久化已選城市**：使用者搜到/選的城市存進 Room（套現成 `weather.android.room` convention plugin），城市清單改成「預設目錄 + 使用者已存城市」。對應「已鎖定決策」表的 Room（已選城市）。
-   - 順序建議：先導航 → 再 Room（先有「點了會存」的去處）→ 最後搜尋（把新城市灌進 Room）。
+   - 順序建議：搜尋 → Room（把搜到的新城市灌進 Room）。
 
 7. `:app` 接線（分 A/B/C）
    - **A ✅ app 殼**：`com.example.weather_exam` → `com.weather.app`（package/applicationId/namespace），改套 convention plugin（`weather.android.application(.compose)` + `weather.hilt`，Java 統一 17）、`WeatherApplication(@HiltAndroidApp)`、`MainActivity(@AndroidEntryPoint)` 用 `AppTheme` + placeholder、manifest 加 `android:name=".WeatherApplication"`、刪 `com.example` 三棵（main/test/androidTest 樣板含舊 theme）。`:app:assembleDebug` 綠燈。app 依賴 :core:designsystem（+ activity-compose/core-ktx/lifecycle）。

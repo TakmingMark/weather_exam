@@ -29,9 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.weather.core.designsystem.theme.AppTheme
+import com.weather.core.domain.model.Coordinates
 import com.weather.core.domain.model.CurrentWeather
 import com.weather.core.domain.model.DailyForecast
 import com.weather.core.domain.model.WeatherCondition
+import com.weather.core.navigation.Destination
 import com.weather.core.ui.label
 import com.weather.core.ui.rememberLocationRequest
 import com.weather.core.ui.toUserMessage
@@ -44,17 +46,26 @@ import kotlin.math.roundToInt
 
 @Composable
 fun ForecastScreen(
+    route: Destination.Forecast? = null,
     modifier: Modifier = Modifier,
     viewModel: ForecastViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val requestAndLoad = rememberLocationRequest(onResolved = viewModel::load)
+    val coordinates = route?.let { Coordinates(latitude = it.latitude, longitude = it.longitude) }
 
-    LaunchedEffect(Unit) { requestAndLoad() }
+    val requestAndLoad = rememberLocationRequest(onResolved = { viewModel.load(coordinates = null) })
+    val load: () -> Unit =
+        if (coordinates != null) {
+            { viewModel.load(coordinates) }
+        } else {
+            requestAndLoad
+        }
+
+    LaunchedEffect(coordinates) { load() }
 
     ForecastContent(
         uiState = uiState,
-        onRetry = requestAndLoad,
+        onRetry = load,
         modifier = modifier,
     )
 }
