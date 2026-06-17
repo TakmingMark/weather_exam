@@ -1,3 +1,6 @@
+# ---- Assignment PRD (kept out of the public repo) ----
+/file/
+
 # ---- Gradle ----
 .gradle/
 build/
