@@ -14,6 +14,9 @@ dependencies {
     // safeApiCall classifies retrofit2.HttpException; :core:network keeps Retrofit internal,
     implementation(libs.retrofit.core)
 
+    // user preferences (theme mode now, API key next) persisted via Preferences DataStore
+    implementation(libs.datastore.preferences)
+
     testImplementation(libs.junit.jupiter.api)
     testImplementation(libs.junit.jupiter.params)
     testImplementation(libs.mockk)

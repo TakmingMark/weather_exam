@@ -19,15 +19,23 @@ android {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:domain"))
     implementation(project(":core:location"))
     implementation(project(":core:navigation"))
     implementation(project(":core:network"))
     implementation(project(":feature:forecast"))
     implementation(project(":feature:cities"))
+    implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material.icons.extended)
+
+    testImplementation(project(":core:testing"))
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }

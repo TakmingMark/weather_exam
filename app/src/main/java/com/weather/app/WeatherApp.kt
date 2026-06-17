@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,6 +31,7 @@ import com.weather.core.navigation.NavigationAction
 import com.weather.core.navigation.Navigator
 import com.weather.feature.cities.CitiesScreen
 import com.weather.feature.forecast.ForecastScreen
+import com.weather.feature.settings.SettingsScreen
 import kotlinx.coroutines.launch
 
 @Composable
@@ -106,6 +108,7 @@ private fun HomeScreen() {
             when (WeatherTab.entries[page]) {
                 WeatherTab.Current -> ForecastScreen()
                 WeatherTab.Cities -> CitiesScreen()
+                WeatherTab.Settings -> SettingsScreen()
             }
         }
     }
@@ -134,4 +137,5 @@ private enum class WeatherTab(
 ) {
     Current(icon = Icons.Filled.LocationOn, labelRes = R.string.tab_current),
     Cities(icon = Icons.AutoMirrored.Filled.List, labelRes = R.string.tab_cities),
+    Settings(icon = Icons.Filled.Settings, labelRes = R.string.tab_settings),
 }
